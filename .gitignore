@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*.so
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Environments and IDEs
+.venv/
+venv/
+env/
+.idea/
+.vscode/
+.DS_Store
+
+# Datasets and model artifacts
+RQVAE/dataset/
+RQVAE/rqvae_ckpt/
+outputs/
+logs/
+*.pt
+*.pth
+*.rqvae
+*.npy
+*.npz
+*.code.json
+
+# Experiment tracking and temporary files
+wandb/
+runs/
+*.log
+*.tmp
+*.bak
