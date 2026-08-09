@@ -1,18 +1,18 @@
 # HIPSRec
 
-This repository contains the PyTorch implementation of **HIPSRec: Preserving
-Hierarchical Item and Prefix Structure for Semantic ID-Based Generative
-Recommendation**.
+This repository contains the PyTorch implementation of **HIPSRec:
+Item-Structured Encoding and Prefix-Conditioned Decoding for Semantic ID-Based
+Generative Recommendation**.
 
 HIPSRec extends an end-to-end Semantic ID (SID) recommendation pipeline with
-two complementary components:
+two complementary modules:
 
-1. **Item-aware dual-branch history encoding** preserves both the ordered SID
-   tokens of each historical item and its item-level semantic representation.
-2. **Prefix- and depth-aware SID decoding** conditions each prediction level on
-   its visible prefix and restricts beam search to valid catalog paths.
+1. **Token-Preserving Item-Structured Encoder (TISE)** retains the ordered SID
+   tokens of each historical item while modeling within-item structure.
+2. **Prefix-Conditioned Depth Decoder (PCDD)** conditions each prediction depth
+   on its visible prefix and keeps generated paths consistent with the catalog.
 
-Both components are optional and can be controlled from the final
+Both modules are optional and can be controlled from the final
 `innovation_modules` block of every dataset configuration.
 
 ![HIPSRec overview](asset/hipsrec_overview.png)
@@ -77,7 +77,7 @@ training, validation, checkpoint selection, test evaluation, fine-tuning and
 final test evaluation.
 
 ```bash
-# Scientific, with both HIPSRec components enabled
+# Scientific, with both HIPSRec modules enabled
 python main.py
 
 # Other datasets
@@ -105,14 +105,14 @@ bash run.sh config/scientific.yaml
 
 ## Ablation switches
 
-The two `enabled` values at the end of each YAML file define the four controlled
-variants:
+The two `enabled` values at the end of each YAML file reproduce the full model
+and its three module-removal ablations:
 
 | Variant | `item_structure.enabled` | `depth_decoder.enabled` |
 |---|---:|---:|
-| Base | `false` | `false` |
-| Item structure only | `true` | `false` |
-| Prefix/depth decoder only | `false` | `true` |
+| HIPSRec w/o TISE and PCDD | `false` | `false` |
+| HIPSRec w/o PCDD | `true` | `false` |
+| HIPSRec w/o TISE | `false` | `true` |
 | HIPSRec | `true` | `true` |
 
 For a temporary run, the switches can also be overridden without editing YAML:
@@ -122,9 +122,9 @@ python main.py --config config/scientific.yaml \
   --use_item_structure=false --use_depth_decoder=false
 ```
 
-When the depth decoder is disabled, its transition bias, constrained decoding
-and prefix loss are disabled automatically. When both components are disabled,
-the additional code-level objective is also disabled.
+Each switch disables the corresponding module as defined in the paper, making
+the four configurations directly reproducible from the same training entry
+point.
 
 ## Optional RQ-VAE pretraining
 
@@ -140,4 +140,3 @@ Replace `scientific` with `instrument` or `game` as needed. Point `rqvae_path`
 in the corresponding configuration to the selected tokenizer checkpoint before
 running the main pipeline. Both plain model state dictionaries and checkpoints
 produced by the included pretraining script are accepted.
-
